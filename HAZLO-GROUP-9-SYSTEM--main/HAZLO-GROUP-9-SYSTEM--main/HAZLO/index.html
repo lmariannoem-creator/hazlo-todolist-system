@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="img/HAZLO LOGO.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAZLO</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="scanlines"></div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="header">
+                <div class="logo"><img src="img/HAZLO LOGO.png" alt="logo.jpg" width="210" height="210"></div>
+                <div class="subtitle">MENU</div>
+            </div>
+            
+            <div class="toolbar">
+                <button class="btn" onclick="newFile()">ADD TASK</button>
+                <button class="btn" onclick="doneFile()">MARK TASK</button>
+                <button class="btn" onclick="clearEditor()">DELETE TASK</button>
+                <button class="btn" onclick="editFile()">EDIT TASK</button>
+                <button class="btn" onclick="viewfile()">DISPLAY TASK</button>
+            </div>
+        </div>
+        
+        <div class="main">
+            <div class="editor-container">
+                <textarea id="editor" placeholder="your tasks will appear here..." readonly></textarea>
+            </div>
+            <div id="addForm" class="form hidden" aria-labelledby="addTitle">
+                <h3 id="addTitle">Add Task</h3>
+                <label for="taskName">Task Name:</label><br>
+                <textarea id="taskName" placeholder="Enter task name"></textarea><br>
+                <label for="taskDesc">Description:</label><br>
+                <textarea id="taskDesc" placeholder="Enter description"></textarea><br>
+                <label for="taskDate">Due Date:</label><br>
+                <textarea id="taskDate" placeholder="enter due date"></textarea><br>
+                <button class="btn" onclick="submitAdd()">Submit</button>
+            </div>
+            <div id="markForm" class="form hidden" aria-labelledby="markTitle">
+                <h3 id="markTitle">Mark Task as Completed</h3>
+                <label for="markNumber">Task Number:</label><br>
+                <textarea id="markNumber" placeholder="Enter task number"></textarea><br>
+                <button class="btn" onclick="submitMark()">Submit</button>
+            </div>
+            <div id="deleteForm" class="form hidden" aria-labelledby="deleteTitle">
+                <h3 id="deleteTitle">Delete Task</h3>
+                <label for="deleteNumber">Task Number:</label><br>
+                <textarea id="deleteNumber" placeholder="Enter task number"></textarea><br>
+                <button class="btn" onclick="submitDelete()">Submit</button>
+            </div>
+            <div id="editForm" class="form hidden" aria-labelledby="editTitle">
+                <h3 id="editTitle">Edit Task</h3>
+                <label for="editNumber">Task Number:</label><br>
+                <textarea id="editNumber" placeholder="Enter task number"></textarea><br>
+                <label for="editName">New Name:</label><br>
+                <textarea id="editName" placeholder="Enter new name"></textarea><br>
+                <label for="editDesc">New Description:</label><br>
+                <textarea id="editDesc" placeholder="Enter new description"></textarea><br>
+                <label for="editDate">New Due Date:</label><br>
+                <textarea id="editDate" placeholder="enter new due date"></textarea><br>
+                <button class="btn" onclick="submitEdit()">Submit</button>
+            </div>
+            <div class="status-bar" id="statusBar">
+                GROUP 9 | BSCS 1B | CC103 | Don't forget your tasks if you don't want cramming! ^-^
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Define Task class
+        class Task {
+            constructor(name, description, dueDate) {
+                this.name = name;
+                this.description = description;
+                this.dueDate = dueDate;
+                this.completed = false;
+            }
+
+            getName() { return this.name; }
+            getDescription() { return this.description; }
+            getDueDate() { return this.dueDate; }
+            isCompleted() { return this.completed; }
+            setName(name) { this.name = name; }
+            setDescription(description) { this.description = description; }
+            setDueDate(dueDate) { this.dueDate = dueDate; }
+            markCompleted() { this.completed = true; }
+            displayTask() {
+                return this.name + " (" + (this.completed ? "Completed" : "Pending") + ") - Due: " + this.dueDate + "\n   Description: " + this.description;
+            }
+        }
+
+        // Define ToDoList class
+        class ToDoList {
+            constructor() {
+                this.tasks = [];
+            }
+
+            addTask(name, description, dueDate) {
+                this.tasks.push(new Task(name, description, dueDate));
+                alert("Task added successfully!");
+                this.displayTasks();
+            }
+
+            deleteTask(taskNumber) {
+                if (this.tasks.length === 0) {
+                    alert("No tasks to delete!");
+                    return;
+                }
+                if (taskNumber >= 1 && taskNumber <= this.tasks.length) {
+                    this.tasks.splice(taskNumber - 1, 1);
+                    alert("Task deleted successfully!");
+                    this.displayTasks();
+                } else {
+                    alert("Invalid task number!");
+                }
+            }
+
+            displayTasks() {
+                const editor = document.getElementById('editor');
+                if (this.tasks.length === 0) {
+                    editor.value = "Your tasks will appear here. Add some tasks to get started!";
+                    return;
+                }
+                let text = "Tasks:\n";
+                for (let i = 0; i < this.tasks.length; ++i) {
+                    text += (i + 1) + ". " + this.tasks[i].displayTask() + "\n\n";
+                }
+                editor.value = text;
+            }
+
+            markTaskCompleted(taskNumber) {
+                if (this.tasks.length === 0) {
+                    alert("No tasks to mark as completed!");
+                    return;
+                }
+                if (taskNumber >= 1 && taskNumber <= this.tasks.length) {
+                    this.tasks[taskNumber - 1].markCompleted();
+                    alert("Task marked as completed!");
+                    this.displayTasks();
+                } else {
+                    alert("Invalid task number!");
+                }
+            }
+
+            editTask(taskNumber, name, description, dueDate) {
+                if (this.tasks.length === 0) {
+                    alert("No tasks to edit!");
+                    return;
+                }
+                if (taskNumber >= 1 && taskNumber <= this.tasks.length) {
+                    const task = this.tasks[taskNumber - 1];
+                    task.setName(name || task.getName());
+                    task.setDescription(description || task.getDescription());
+                    task.setDueDate(dueDate || task.getDueDate());
+                    alert("Task updated successfully!");
+                    this.displayTasks();
+                } else {
+                    alert("Invalid task number!");
+                }
+            }
+        }
+
+        const toDoList = new ToDoList();
+
+        function hideAllForms() {
+            const forms = document.querySelectorAll('.form');
+            forms.forEach(form => form.classList.add('hidden'));
+        }
+
+        function showForm(id) {
+            hideAllForms();
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function newFile() {
+            showForm('addForm');
+        }
+
+        function doneFile() {
+            showForm('markForm');
+        }
+
+        function clearEditor() {
+            showForm('deleteForm');
+        }
+
+        function viewfile() {
+            hideAllForms();
+            toDoList.displayTasks();
+        }
+
+        function editFile() {
+            showForm('editForm');
+        }
+
+        function submitAdd() {
+            const name = document.getElementById('taskName').value.trim();
+            const desc = document.getElementById('taskDesc').value.trim();
+            const date = document.getElementById('taskDate').value.trim();
+            if (name && desc && date) {
+                toDoList.addTask(name, desc, date);
+                document.getElementById('taskName').value = '';
+                document.getElementById('taskDesc').value = '';
+                document.getElementById('taskDate').value = '';
+                hideAllForms();
+            } else {
+                alert("Please fill all fields!");
+            }
+        }
+
+        function submitMark() {
+            const num = parseInt(document.getElementById('markNumber').value.trim());
+            if (num) {
+                toDoList.markTaskCompleted(num);
+                document.getElementById('markNumber').value = '';
+                hideAllForms();
+            } else {
+                alert("Please enter a valid number!");
+            }
+        }
+
+        function submitDelete() {
+            const num = parseInt(document.getElementById('deleteNumber').value.trim());
+            if (num) {
+                toDoList.deleteTask(num);
+                document.getElementById('deleteNumber').value = '';
+                hideAllForms();
+            } else {
+                alert("Please enter a valid number!");
+            }
+        }
+
+        function submitEdit() {
+            const num = parseInt(document.getElementById('editNumber').value.trim());
+            const name = document.getElementById('editName').value.trim();
+            const desc = document.getElementById('editDesc').value.trim();
+            const date = document.getElementById('editDate').value.trim();
+            if (num) {
+                toDoList.editTask(num, name, desc, date);
+                document.getElementById('editNumber').value = '';
+                document.getElementById('editName').value = '';
+                document.getElementById('editDesc').value = '';
+                document.getElementById('editDate').value = '';
+                hideAllForms();
+            } else {
+                alert("Please enter a valid number!");
+            }
+        }
+
+        // Initially display tasks
+        viewfile();
+    </script>
+</body>
+</html>
